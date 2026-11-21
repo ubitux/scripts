@@ -181,9 +181,10 @@ class _Blog:
         <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.0/dist/katex.min.js" integrity="sha384-QFFtAGzvvj+bfgCGxXJlNZZR1nXEZgvG8tDLCCY1F19xl20WlfTYgguB4VcNdxYk" crossorigin="anonymous"></script>
         <script>
         document.addEventListener("DOMContentLoaded", (event) => {
-          document.querySelectorAll(".math").forEach(element => {
-            katex.render(element.textContent, element, {
-              displayMode: !element.classList.contains("inline"),
+          document.querySelectorAll("span.math, div.math").forEach(element => {
+            katex.render(element.textContent.trim(), element, {
+              displayMode: element.tagName === "DIV",
+              throwOnError: false,
             });
           });
         });
