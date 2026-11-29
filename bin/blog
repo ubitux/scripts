@@ -36,11 +36,15 @@ class _Config:
     title: str
     rss_title: str
     fedi: str
-    src_content: Path
+    base_content: Path
     www_dir: Path
     remote_dst: str
     article_footer: str
     page_footer: str
+
+    @property
+    def src_dir(self) -> Path:
+        return self.base_content / "src"
 
     @classmethod
     def get(cls) -> Self:
@@ -59,7 +63,7 @@ class _Config:
         title = cfg.get("title", "my/blog")
         rss_title = cfg.get("rss_title", title)
         fedi = cfg.get("fedi", "")
-        src_content = Path(cfg.get("src_content", "~/blog/content")).expanduser()
+        base_content = Path(cfg.get("base_content", "~/blog/content")).expanduser()
         www_dir = Path(cfg.get("www_dir", "~/blog/www")).expanduser()
         remote_dst = cfg.get("remote_dst", "user@example.com:/srv/http/blog")
         article_footer_md = cfg.get("article_footer_md")
@@ -70,7 +74,7 @@ class _Config:
             title,
             rss_title,
             fedi,
-            src_content,
+            base_content,
             www_dir,
             remote_dst,
             article_footer,
@@ -237,7 +241,7 @@ class _Blog:
 
     def __init__(self, cfg: _Config):
         self._cfg = cfg
-        self._entries = self._find_content(cfg.src_content)
+        self._entries = self._find_content(cfg.src_dir)
         c = Counter(sorted(tag for entry in self._entries for tag in entry.tags))
         self._keywords = ", ".join(tag for tag, _ in c.most_common())
 
@@ -313,7 +317,7 @@ class _Blog:
 
     def new_post(self, base_name: str):
         index = next(iter(self._entries)).index + 1 if self._entries else 1
-        path = self._cfg.src_content / f"{index:03}-{base_name}.md"
+        path = self._cfg.src_dir / f"{index:03}-{base_name}.md"
         assert not path.exists()
         date = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
         content = dedent(f"""\
@@ -337,9 +341,9 @@ class _Blog:
             [
                 "rsync",
                 "-av",
-                str(cfg.src_content) + "/.",
+                str(cfg.base_content) + "/.",
                 "--exclude",
-                "*.md",
+                "/src/",
                 cfg.www_dir,
             ]
         )
