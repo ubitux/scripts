@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+if [ "$#" -ne 2 ]; then
+    echo 'Usage: wifi_add SSID PASSWORD' >&2
+    exit 2
+fi
+
+iface=
+for dev in /sys/class/net/*; do
+    [ -d "$dev/wireless" ] || continue
+    iface=${dev##*/}
+    break
+done
+if [ -z "$iface" ]; then
+    echo 'No Wi-Fi interface found' >&2
+    exit 1
+fi
+
+wpa_passphrase "$1" "$2" | sudo tee -a "/etc/wpa_supplicant/wpa_supplicant-$iface.conf" >/dev/null
+sudo systemctl reload "wpa_supplicant@$iface.service"

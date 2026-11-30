@@ -143,6 +143,8 @@ on `stow`.
   scripts, and sometimes I also use it manually
 - [weight_stats](bin/weight_stats): extract the weight stats from my notes
   and graph them with `gnuplot`
+- [wifi_add](bin/wifi_add) appends a network to the wifi configuration and
+  reloads the wifi service.
 
 ### Config
 
